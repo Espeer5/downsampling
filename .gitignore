@@ -1,0 +1,9 @@
+# GHDL build artifacts
+*.cf
+*.o
+e~*.o
+tb_sdr_downsampler
+
+# Simulation waveforms
+*.ghw
+*.vcd
