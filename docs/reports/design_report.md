@@ -19,6 +19,11 @@ Primary objective: provide a readable and visualization-friendly RTL structure.
 | `rtl/decimator.vhd` | Keep-one-in-four decimator |
 | `rtl/sdr_downsampler_top.vhd` | Top-level structural integration |
 | `sim/tb_sdr_downsampler.vhd` | Deterministic simulation testbench |
+| `manifest/design_manifest.json` | Machine-readable design manifest |
+| `generated/ghdl/sdr_downsampler_top_synth.vhd` | GHDL synthesized VHDL netlist artifact |
+| `generated/ghdl/sdr_downsampler_hierarchy.json` | Machine-readable hierarchy summary |
+| `sim/golden/tb_sdr_downsampler_golden.csv` | Golden I/Q output samples |
+| `sim/golden/verified_paths.json` | Verified and unverified path metadata |
 
 ## Requirement Traceability
 
@@ -29,6 +34,9 @@ Primary objective: provide a readable and visualization-friendly RTL structure.
 | Simple testbench | `sim/tb_sdr_downsampler.vhd` |
 | Named internal signals for graph extraction | Top-level signals such as `nco_sin_sample`, `mixer_i_sample`, `fir_i_sample`, `decim_i_sample` |
 | Deterministic output behavior | Fixed reset, fixed phase increment, fixed repeating ADC stimulus |
+| Richer golden-output verification | `tb_sdr_downsampler` asserts all samples in `sim/golden/tb_sdr_downsampler_golden.csv` |
+| Machine-readable manifest | `manifest/design_manifest.json` |
+| Generated hierarchy/netlist artifact | `generated/ghdl/sdr_downsampler_top_synth.vhd` and `generated/ghdl/sdr_downsampler_hierarchy.json` |
 | Clarity over DSP optimization | One direct RTL entity per block and unpipelined FIR for readability |
 
 ## Package Parameters
@@ -90,4 +98,3 @@ The current version is appropriate for:
 - Introductory SDR architecture review.
 - GHDL compile and simulation.
 - Future replacement of the approximate NCO with a true sine ROM.
-

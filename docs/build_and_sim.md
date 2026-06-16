@@ -33,6 +33,13 @@ make wave
 Open the generated waveform in GTKWave.
 
 ```sh
+make artifacts
+```
+
+Regenerate the GHDL synthesized VHDL netlist artifact at
+`generated/ghdl/sdr_downsampler_top_synth.vhd`.
+
+```sh
 make clean
 ```
 
@@ -85,3 +92,18 @@ Useful signals to add to a GTKWave view:
 - `i_out`
 - `q_out`
 
+## Generated Structure Artifacts
+
+The repository includes committed generated artifacts for design explorers:
+
+| Artifact | Producer | Purpose |
+| --- | --- | --- |
+| `generated/ghdl/sdr_downsampler_top_synth.vhd` | `ghdl synth --std=08` | GHDL synthesized structural VHDL |
+| `generated/ghdl/sdr_downsampler_hierarchy.json` | GHDL synthesis output plus source hierarchy extraction | Compact hierarchy and top-net summary |
+| `manifest/design_manifest.json` | Source-authored project manifest | Blocks, ports, signals, docs links, and verification links |
+
+Regenerate the synthesized netlist with:
+
+```sh
+make artifacts
+```

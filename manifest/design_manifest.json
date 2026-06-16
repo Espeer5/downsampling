@@ -1,0 +1,177 @@
+{
+  "schema_version": "1.0",
+  "project": {
+    "name": "sdr_digital_downsampler",
+    "description": "Readable hierarchical VHDL SDR digital downsampler with NCO, mixer, FIR filters, and decimators.",
+    "top_entity": "sdr_downsampler_top",
+    "language": "VHDL-2008"
+  },
+  "source_files": [
+    "rtl/sdr_types_pkg.vhd",
+    "rtl/nco.vhd",
+    "rtl/mixer.vhd",
+    "rtl/low_pass_fir.vhd",
+    "rtl/decimator.vhd",
+    "rtl/sdr_downsampler_top.vhd",
+    "sim/tb_sdr_downsampler.vhd"
+  ],
+  "generated_artifacts": [
+    {
+      "path": "generated/ghdl/sdr_downsampler_top_synth.vhd",
+      "kind": "ghdl_synth_vhdl_netlist",
+      "producer": "ghdl synth --std=08",
+      "top_entity": "sdr_downsampler_top"
+    },
+    {
+      "path": "generated/ghdl/sdr_downsampler_hierarchy.json",
+      "kind": "hierarchy_summary",
+      "producer": "GHDL synthesis output plus source hierarchy extraction",
+      "top_entity": "sdr_downsampler_top"
+    }
+  ],
+  "docs": {
+    "readme": "README.md",
+    "architecture": "docs/architecture.md",
+    "block_diagrams": "docs/block_diagrams.md",
+    "build_and_sim": "docs/build_and_sim.md",
+    "interfaces": "docs/interfaces.md",
+    "implementation_notes": "docs/implementation_notes.md",
+    "design_report": "docs/reports/design_report.md",
+    "verification_report": "docs/reports/verification_report.md"
+  },
+  "parameters": {
+    "SAMPLE_WIDTH": 16,
+    "PHASE_WIDTH": 24,
+    "LUT_BITS": 8,
+    "MIXER_WIDTH": 32,
+    "FIR_TAPS": 16,
+    "DECIM_FACTOR": 4
+  },
+  "types": {
+    "sample_t": "signed(SAMPLE_WIDTH-1 downto 0)",
+    "phase_t": "unsigned(PHASE_WIDTH-1 downto 0)",
+    "mixed_t": "signed(MIXER_WIDTH-1 downto 0)",
+    "sample_array_t": "array (natural range <>) of sample_t"
+  },
+  "blocks": [
+    {
+      "name": "sdr_downsampler_top",
+      "kind": "top",
+      "file": "rtl/sdr_downsampler_top.vhd",
+      "ports": [
+        {"name": "clk", "direction": "in", "type": "std_logic"},
+        {"name": "rst", "direction": "in", "type": "std_logic"},
+        {"name": "adc_valid", "direction": "in", "type": "std_logic"},
+        {"name": "adc_sample", "direction": "in", "type": "sample_t"},
+        {"name": "phase_inc", "direction": "in", "type": "phase_t"},
+        {"name": "out_valid", "direction": "out", "type": "std_logic"},
+        {"name": "i_out", "direction": "out", "type": "sample_t"},
+        {"name": "q_out", "direction": "out", "type": "sample_t"}
+      ],
+      "instances": [
+        {"name": "u_nco", "entity": "nco"},
+        {"name": "u_mixer", "entity": "mixer"},
+        {"name": "u_fir_i", "entity": "low_pass_fir"},
+        {"name": "u_fir_q", "entity": "low_pass_fir"},
+        {"name": "u_decimator_i", "entity": "decimator"},
+        {"name": "u_decimator_q", "entity": "decimator"}
+      ],
+      "signals": [
+        {"name": "nco_sin_sample", "type": "sample_t"},
+        {"name": "nco_cos_sample", "type": "sample_t"},
+        {"name": "mixer_i_sample", "type": "mixed_t"},
+        {"name": "mixer_q_sample", "type": "mixed_t"},
+        {"name": "fir_i_valid", "type": "std_logic"},
+        {"name": "fir_q_valid", "type": "std_logic"},
+        {"name": "fir_i_sample", "type": "sample_t"},
+        {"name": "fir_q_sample", "type": "sample_t"},
+        {"name": "decim_i_valid", "type": "std_logic"},
+        {"name": "decim_q_valid", "type": "std_logic"},
+        {"name": "decim_i_sample", "type": "sample_t"},
+        {"name": "decim_q_sample", "type": "sample_t"},
+        {"name": "combined_out_valid", "type": "std_logic"}
+      ]
+    },
+    {
+      "name": "nco",
+      "kind": "source_block",
+      "file": "rtl/nco.vhd",
+      "ports": [
+        {"name": "clk", "direction": "in", "type": "std_logic"},
+        {"name": "rst", "direction": "in", "type": "std_logic"},
+        {"name": "phase_inc", "direction": "in", "type": "phase_t"},
+        {"name": "sin_out", "direction": "out", "type": "sample_t"},
+        {"name": "cos_out", "direction": "out", "type": "sample_t"}
+      ],
+      "signals": [
+        {"name": "phase_acc", "type": "phase_t"},
+        {"name": "lut_addr", "type": "unsigned(LUT_BITS-1 downto 0)"},
+        {"name": "cos_lut_addr", "type": "unsigned(LUT_BITS-1 downto 0)"},
+        {"name": "sin_lut_sample", "type": "sample_t"},
+        {"name": "cos_lut_sample", "type": "sample_t"}
+      ]
+    },
+    {
+      "name": "mixer",
+      "kind": "source_block",
+      "file": "rtl/mixer.vhd",
+      "ports": [
+        {"name": "adc_sample", "direction": "in", "type": "sample_t"},
+        {"name": "nco_sin", "direction": "in", "type": "sample_t"},
+        {"name": "nco_cos", "direction": "in", "type": "sample_t"},
+        {"name": "i_mixed", "direction": "out", "type": "mixed_t"},
+        {"name": "q_mixed", "direction": "out", "type": "mixed_t"}
+      ],
+      "signals": [
+        {"name": "neg_nco_sin", "type": "sample_t"},
+        {"name": "i_product", "type": "mixed_t"},
+        {"name": "q_product", "type": "mixed_t"}
+      ]
+    },
+    {
+      "name": "low_pass_fir",
+      "kind": "source_block",
+      "file": "rtl/low_pass_fir.vhd",
+      "ports": [
+        {"name": "clk", "direction": "in", "type": "std_logic"},
+        {"name": "rst", "direction": "in", "type": "std_logic"},
+        {"name": "in_valid", "direction": "in", "type": "std_logic"},
+        {"name": "sample_in", "direction": "in", "type": "mixed_t"},
+        {"name": "out_valid", "direction": "out", "type": "std_logic"},
+        {"name": "sample_out", "direction": "out", "type": "sample_t"}
+      ],
+      "signals": [
+        {"name": "delay_line", "type": "delay_line_t"},
+        {"name": "fir_accumulator", "type": "acc_t"},
+        {"name": "scaled_fir_sample", "type": "acc_t"},
+        {"name": "fir_output_sample", "type": "sample_t"},
+        {"name": "fir_output_valid", "type": "std_logic"}
+      ]
+    },
+    {
+      "name": "decimator",
+      "kind": "source_block",
+      "file": "rtl/decimator.vhd",
+      "ports": [
+        {"name": "clk", "direction": "in", "type": "std_logic"},
+        {"name": "rst", "direction": "in", "type": "std_logic"},
+        {"name": "in_valid", "direction": "in", "type": "std_logic"},
+        {"name": "sample_in", "direction": "in", "type": "sample_t"},
+        {"name": "out_valid", "direction": "out", "type": "std_logic"},
+        {"name": "sample_out", "direction": "out", "type": "sample_t"}
+      ],
+      "signals": [
+        {"name": "decim_counter", "type": "integer range 0 to DECIM_FACTOR-1"},
+        {"name": "decim_output_valid", "type": "std_logic"},
+        {"name": "decim_output_sample", "type": "sample_t"}
+      ]
+    }
+  ],
+  "verification": {
+    "testbench": "sim/tb_sdr_downsampler.vhd",
+    "golden_outputs": "sim/golden/tb_sdr_downsampler_golden.csv",
+    "verified_paths": "sim/golden/verified_paths.json",
+    "command": "make clean && make sim",
+    "expected_output_count": 32
+  }
+}

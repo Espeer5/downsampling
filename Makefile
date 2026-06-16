@@ -4,6 +4,8 @@ GTKWAVE ?= gtkwave
 GHDL_STD ?= --std=08
 TOP      ?= tb_sdr_downsampler
 WAVE     ?= sim/$(TOP).ghw
+SYNTH_TOP ?= sdr_downsampler_top
+SYNTH_NETLIST ?= generated/ghdl/$(SYNTH_TOP)_synth.vhd
 
 RTL_SRCS := \
 	rtl/sdr_types_pkg.vhd \
@@ -18,7 +20,7 @@ SIM_SRCS := \
 
 SRCS := $(RTL_SRCS) $(SIM_SRCS)
 
-.PHONY: all compile analyze elaborate sim run wave clean
+.PHONY: all compile analyze elaborate sim run artifacts synth-netlist wave clean
 
 all: sim
 
@@ -32,6 +34,12 @@ elaborate: analyze
 
 sim run: elaborate
 	$(GHDL) -r $(GHDL_STD) $(TOP) --wave=$(WAVE)
+
+artifacts: synth-netlist
+
+synth-netlist:
+	mkdir -p generated/ghdl
+	$(GHDL) synth $(GHDL_STD) $(RTL_SRCS) -e $(SYNTH_TOP) > $(SYNTH_NETLIST)
 
 wave: $(WAVE)
 	$(GTKWAVE) $(WAVE)

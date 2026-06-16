@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "testbench": "sim/tb_sdr_downsampler.vhd",
+  "golden_outputs": "sim/golden/tb_sdr_downsampler_golden.csv",
+  "run_command": "make clean && make sim",
+  "verified_paths": [
+    {
+      "id": "adc_to_i_out",
+      "status": "verified",
+      "description": "ADC stimulus through mixer I path, I FIR, I decimator, and i_out.",
+      "path": [
+        "adc_sample",
+        "u_mixer.i_mixed",
+        "mixer_i_sample",
+        "u_fir_i.sample_out",
+        "fir_i_sample",
+        "u_decimator_i.sample_out",
+        "i_out"
+      ],
+      "evidence": {
+        "asserted_by": "tb_sdr_downsampler",
+        "expected_samples": 32,
+        "golden_columns": ["index", "time_ns", "i_out"]
+      }
+    },
+    {
+      "id": "adc_to_q_out",
+      "status": "verified",
+      "description": "ADC stimulus through mixer Q path, Q FIR, Q decimator, and q_out.",
+      "path": [
+        "adc_sample",
+        "u_mixer.q_mixed",
+        "mixer_q_sample",
+        "u_fir_q.sample_out",
+        "fir_q_sample",
+        "u_decimator_q.sample_out",
+        "q_out"
+      ],
+      "evidence": {
+        "asserted_by": "tb_sdr_downsampler",
+        "expected_samples": 32,
+        "golden_columns": ["index", "time_ns", "q_out"]
+      }
+    },
+    {
+      "id": "valid_to_out_valid",
+      "status": "verified",
+      "description": "Continuous adc_valid produces exactly 32 decimated output strobes for 128 input samples with DECIM_FACTOR=4.",
+      "path": [
+        "adc_valid",
+        "fir_i_valid",
+        "fir_q_valid",
+        "decim_i_valid",
+        "decim_q_valid",
+        "combined_out_valid",
+        "out_valid"
+      ],
+      "evidence": {
+        "asserted_by": "tb_sdr_downsampler",
+        "expected_output_count": 32
+      }
+    }
+  ],
+  "unverified_paths": [
+    {
+      "id": "phase_inc_frequency_accuracy",
+      "status": "structural_only",
+      "description": "NCO phase increment affects sine/cosine generation, but no numerical frequency-accuracy golden model is checked yet.",
+      "path": ["phase_inc", "u_nco.phase_acc", "u_nco.lut_addr", "nco_sin_sample", "nco_cos_sample"]
+    },
+    {
+      "id": "fir_frequency_response",
+      "status": "structural_only",
+      "description": "FIR taps are exercised by the output golden sequence, but no passband or stopband response assertion exists yet.",
+      "path": ["mixer_i_sample", "u_fir_i.delay_line", "u_fir_i.fir_accumulator", "fir_i_sample"]
+    },
+    {
+      "id": "intermittent_adc_valid",
+      "status": "not_tested",
+      "description": "The current golden run uses continuous adc_valid and does not test bubbles or stalls.",
+      "path": ["adc_valid", "u_fir_i.in_valid", "u_decimator_i.in_valid", "out_valid"]
+    },
+    {
+      "id": "reset_midstream",
+      "status": "not_tested",
+      "description": "Only startup reset is tested. Midstream reset behavior is structurally defined but not covered by a test.",
+      "path": ["rst", "u_nco.phase_acc", "u_fir_i.delay_line", "u_decimator_i.decim_counter"]
+    }
+  ]
+}

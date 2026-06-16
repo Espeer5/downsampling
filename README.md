@@ -27,6 +27,18 @@ docs/
   reports/
     design_report.md       Design summary and traceability
     verification_report.md Validation approach and latest known result
+
+manifest/
+  design_manifest.json     Machine-readable blocks, ports, signals, docs, and verification links
+
+generated/
+  ghdl/
+    sdr_downsampler_top_synth.vhd  GHDL synthesized VHDL netlist artifact
+    sdr_downsampler_hierarchy.json Machine-readable generated hierarchy summary
+
+sim/golden/
+  tb_sdr_downsampler_golden.csv    Expected output samples asserted by the testbench
+  verified_paths.json              Verified and unverified path metadata
 ```
 
 ## Quick Start
@@ -46,6 +58,7 @@ Useful targets:
 make compile
 make sim
 make wave
+make artifacts
 make clean
 ```
 
@@ -77,4 +90,5 @@ Default package parameters:
   traceability.
 - See [Verification Report](docs/reports/verification_report.md) for the
   current validation status.
-
+- See [Machine-Readable Manifest](manifest/design_manifest.json) for block,
+  port, signal, artifact, and verification metadata.

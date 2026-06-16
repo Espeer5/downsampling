@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0",
+  "producer": {
+    "tool": "ghdl",
+    "flow": "synth --std=08",
+    "note": "This hierarchy summary is paired with generated/ghdl/sdr_downsampler_top_synth.vhd, which is produced by GHDL synthesis."
+  },
+  "top": "sdr_downsampler_top",
+  "source_order": [
+    "rtl/sdr_types_pkg.vhd",
+    "rtl/nco.vhd",
+    "rtl/mixer.vhd",
+    "rtl/low_pass_fir.vhd",
+    "rtl/decimator.vhd",
+    "rtl/sdr_downsampler_top.vhd"
+  ],
+  "instances": [
+    {
+      "instance": "u_nco",
+      "entity": "nco",
+      "architecture": "rtl",
+      "parent": "sdr_downsampler_top"
+    },
+    {
+      "instance": "u_mixer",
+      "entity": "mixer",
+      "architecture": "rtl",
+      "parent": "sdr_downsampler_top"
+    },
+    {
+      "instance": "u_fir_i",
+      "entity": "low_pass_fir",
+      "architecture": "rtl",
+      "parent": "sdr_downsampler_top"
+    },
+    {
+      "instance": "u_fir_q",
+      "entity": "low_pass_fir",
+      "architecture": "rtl",
+      "parent": "sdr_downsampler_top"
+    },
+    {
+      "instance": "u_decimator_i",
+      "entity": "decimator",
+      "architecture": "rtl",
+      "parent": "sdr_downsampler_top"
+    },
+    {
+      "instance": "u_decimator_q",
+      "entity": "decimator",
+      "architecture": "rtl",
+      "parent": "sdr_downsampler_top"
+    }
+  ],
+  "top_nets": [
+    {"name": "clk", "kind": "port", "direction": "in"},
+    {"name": "rst", "kind": "port", "direction": "in"},
+    {"name": "adc_valid", "kind": "port", "direction": "in"},
+    {"name": "adc_sample", "kind": "port", "direction": "in"},
+    {"name": "phase_inc", "kind": "port", "direction": "in"},
+    {"name": "nco_sin_sample", "kind": "internal"},
+    {"name": "nco_cos_sample", "kind": "internal"},
+    {"name": "mixer_i_sample", "kind": "internal"},
+    {"name": "mixer_q_sample", "kind": "internal"},
+    {"name": "fir_i_valid", "kind": "internal"},
+    {"name": "fir_q_valid", "kind": "internal"},
+    {"name": "fir_i_sample", "kind": "internal"},
+    {"name": "fir_q_sample", "kind": "internal"},
+    {"name": "decim_i_valid", "kind": "internal"},
+    {"name": "decim_q_valid", "kind": "internal"},
+    {"name": "decim_i_sample", "kind": "internal"},
+    {"name": "decim_q_sample", "kind": "internal"},
+    {"name": "combined_out_valid", "kind": "internal"},
+    {"name": "out_valid", "kind": "port", "direction": "out"},
+    {"name": "i_out", "kind": "port", "direction": "out"},
+    {"name": "q_out", "kind": "port", "direction": "out"}
+  ]
+}

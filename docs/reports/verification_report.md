@@ -7,9 +7,11 @@ Verification currently covers:
 - VHDL-2008 analysis with GHDL.
 - Elaboration of `tb_sdr_downsampler`.
 - Deterministic simulation through the provided testbench.
-- Basic liveness assertion that at least one decimated output is produced.
+- Exact comparison of all expected decimated I/Q output samples.
+- Exact assertion of the expected output count.
 
-The testbench is not yet a golden-vector numerical test.
+The golden output table is committed at
+`sim/golden/tb_sdr_downsampler_golden.csv`.
 
 ## Testbench
 
@@ -22,7 +24,8 @@ The testbench:
 - Applies a fixed `phase_inc` value.
 - Drives a 128-sample repeating signed tone pattern.
 - Monitors and reports `i_out` and `q_out` whenever `out_valid = '1'`.
-- Fails if no decimated output sample appears.
+- Fails if any `i_out` or `q_out` sample differs from the golden sequence.
+- Fails if the number of output samples differs from the expected count.
 - Stops cleanly with `std.env.stop`.
 
 ## Command
@@ -67,6 +70,22 @@ Representative output samples:
 @265ns:  I=-5845  Q=1328
 ```
 
+## Verified Path Metadata
+
+Machine-readable verification metadata is committed at
+`sim/golden/verified_paths.json`.
+
+Currently verified paths:
+
+| Path ID | Status | Evidence |
+| --- | --- | --- |
+| `adc_to_i_out` | verified | 32 asserted golden `i_out` samples |
+| `adc_to_q_out` | verified | 32 asserted golden `q_out` samples |
+| `valid_to_out_valid` | verified | Expected output count asserted as 32 |
+
+Paths marked as structural-only or untested include NCO frequency accuracy, FIR
+frequency response, intermittent `adc_valid`, and midstream reset behavior.
+
 ## Generated Artifacts
 
 The simulation can generate:
@@ -90,4 +109,3 @@ Recommended next steps:
 - Add tests with intermittent `adc_valid`.
 - Add bounds checks for FIR scaling and truncation behavior.
 - Add a waveform save configuration for common debug signals.
-

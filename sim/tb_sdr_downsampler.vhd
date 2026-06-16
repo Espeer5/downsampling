@@ -13,6 +13,24 @@ end entity;
 architecture sim of tb_sdr_downsampler is
   constant CLK_PERIOD : time := 10 ns;
 
+  type sample_int_array_t is array (natural range <>) of integer;
+
+  constant EXPECTED_I_OUT : sample_int_array_t := (
+    -88, 2044, 6715, 1461, -5845, -1283, 4947, 1104,
+    -4051, -927, 3154, 747, -2258, -570, 1360, 390,
+    -465, -213, -433, 34, 1328, 144, -2226, -323,
+    3122, 500, -4020, -680, 4915, 857, -5813, -1036
+  );
+
+  constant EXPECTED_Q_OUT : sample_int_array_t := (
+    3, -69, -437, 34, 1328, 144, -2226, -323,
+    3122, 500, -4020, -680, 4915, 857, -5813, -1036,
+    6702, 1351, -6733, -1462, 5844, 1282, -4948, -1105,
+    4050, 926, -3155, -748, 2257, 569, -1361, -391
+  );
+
+  constant EXPECTED_OUTPUT_COUNT : integer := EXPECTED_I_OUT'length;
+
   signal clk        : std_logic := '0';
   signal rst        : std_logic := '1';
   signal adc_valid  : std_logic := '0';
@@ -75,8 +93,9 @@ begin
     adc_sample <= (others => '0');
 
     wait for 20 * CLK_PERIOD;
-    assert output_count > 0
-      report "Expected at least one decimated output sample"
+    assert output_count = EXPECTED_OUTPUT_COUNT
+      report "Expected " & integer'image(EXPECTED_OUTPUT_COUNT) &
+             " decimated output samples, got " & integer'image(output_count)
       severity failure;
 
     report "tb_sdr_downsampler completed successfully";
@@ -89,6 +108,22 @@ begin
       if rst = '1' then
         output_count <= 0;
       elsif out_valid = '1' then
+        assert output_count < EXPECTED_OUTPUT_COUNT
+          report "Received more output samples than expected"
+          severity failure;
+
+        assert to_integer(i_out) = EXPECTED_I_OUT(output_count)
+          report "I output mismatch at output " & integer'image(output_count) &
+                 ": expected " & integer'image(EXPECTED_I_OUT(output_count)) &
+                 ", got " & integer'image(to_integer(i_out))
+          severity failure;
+
+        assert to_integer(q_out) = EXPECTED_Q_OUT(output_count)
+          report "Q output mismatch at output " & integer'image(output_count) &
+                 ": expected " & integer'image(EXPECTED_Q_OUT(output_count)) &
+                 ", got " & integer'image(to_integer(q_out))
+          severity failure;
+
         output_count <= output_count + 1;
         report "out_valid: I=" & integer'image(to_integer(i_out)) &
                " Q=" & integer'image(to_integer(q_out));
